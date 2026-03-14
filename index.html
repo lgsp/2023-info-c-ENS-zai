@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correction - Informatique C MPI 2023 (XULSR)</title>
+    
+    <!-- MathJax pour le LaTeX -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+        };
+    </script>
+
+    <style>
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #2d3436;
+            --primary-color: #00b894;
+            --secondary-color: #dfe6e9;
+            --accent-color: #81ecec;
+            --code-bg: #2d3436;
+            --code-text: #dfe6e9;
+            --warning-color: #e17055;
+            --info-color: #0984e3;
+            --success-color: #00b894;
+            --contact-bg: #2d3436;
+            --font-mono: 'Fira Code', 'Consolas', 'Courier New', Courier, monospace;
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body { font-family: var(--font-main); line-height: 1.6; color: var(--text-color); background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; }
+
+        /* Sidebar */
+        .sidebar { width: 300px; background: #fff; border-right: 1px solid #b2bec3; position: fixed; height: 100vh; overflow-y: auto; z-index: 100; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 25px; background-color: var(--primary-color); color: white; }
+        .sidebar-header h2 { margin: 0; font-size: 1.1rem; }
+        .sidebar-header p { margin: 5px 0 0; font-size: 0.85rem; opacity: 0.9; }
+        .nav-list { list-style: none; padding: 0; margin: 0; flex: 1; }
+        .nav-item { border-bottom: 1px solid #f1f2f6; }
+        .nav-link { display: block; padding: 12px 25px; text-decoration: none; color: var(--text-color); font-size: 0.9rem; transition: all 0.2s; }
+        .nav-link:hover { background-color: var(--secondary-color); padding-left: 30px; }
+        .nav-link.active { background-color: #f8f9fa; border-left: 4px solid var(--primary-color); font-weight: bold; color: var(--primary-color); }
+        .nav-section { padding: 10px 20px; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; color: #636e72; margin-top: 10px; }
+        
+        /* Footer de la sidebar */
+        .sidebar-footer { padding: 20px; border-top: 1px solid #eee; font-size: 0.8rem; color: #636e72; text-align: center; }
+
+        /* Main Content */
+        .main-wrapper { margin-left: 300px; flex: 1; display: flex; flex-direction: column; height: 100vh; }
+        .top-bar { background: white; padding: 15px 40px; border-bottom: 1px solid #b2bec3; box-shadow: 0 2px 5px rgba(0,0,0,0.02); display: flex; justify-content: space-between; align-items: center; }
+        .top-bar h1 { font-size: 1.2rem; margin: 0; color: var(--text-color); }
+        .content-container { flex: 1; padding: 40px; overflow-y: auto; }
+
+        /* Sections & Questions */
+        .section { margin-bottom: 50px; background: white; padding: 35px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border-top: 4px solid var(--primary-color); }
+        .section-title { color: var(--primary-color); border-bottom: 1px solid var(--secondary-color); padding-bottom: 15px; margin-top: 0; margin-bottom: 25px; font-size: 1.5rem; }
+        
+        .question-block { margin-bottom: 30px; border: 1px solid #eef1f5; border-radius: 8px; overflow: hidden; }
+        .question-header { background: #fbfbfb; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eef1f5; }
+        .question-title { font-weight: bold; color: #2d3436; font-size: 1rem; }
+        .question-stats { font-size: 0.8rem; color: #636e72; }
+        
+        .answer-content { padding: 20px; background: #fff; }
+        
+        /* Specific Boxes */
+        .jury-report { background-color: #e3f2fd; border-left: 4px solid var(--info-color); padding: 12px 18px; margin-bottom: 15px; font-size: 0.9rem; }
+        .jury-report::before { content: "📊 Rapport du Jury"; display: block; font-weight: bold; color: var(--info-color); margin-bottom: 5px; }
+        
+        .common-mistake { background-color: #ffeaa7; border-left: 4px solid var(--warning-color); padding: 12px 18px; margin-top: 15px; font-size: 0.9rem; }
+        .common-mistake::before { content: "⚠️ Erreur courante"; display: block; font-weight: bold; color: #d35400; margin-bottom: 5px; }
+
+        /* Code Blocks */
+        .solution-code {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 15px 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .keyword { color: #e17055; font-weight: bold; }
+        .comment { color: #b2bec3; font-style: italic; }
+        .type { color: #ffeaa7; }
+        .function { color: #74b9ff; }
+        .number { color: #a29bfe; }
+
+        /* Contact Section Styles */
+        .contact-section {
+            background-color: var(--contact-bg);
+            color: white;
+            padding: 60px 40px;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 8px;
+            margin-bottom: 50px;
+        }
+
+        .contact-title {
+            text-align: center;
+            color: white;
+            margin-top: 0;
+            margin-bottom: 40px;
+            font-size: 2rem;
+        }
+
+        .contact-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .contact-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            text-decoration: none;
+            color: var(--text-color);
+            width: 240px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+        }
+
+        .contact-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.15rem;
+            color: #2d3436;
+        }
+
+        .contact-card p {
+            font-size: 0.9rem;
+            color: #636e72;
+            margin-bottom: 20px;
+        }
+
+        .qr-code {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: 2px solid;
+            background-color: rgba(255,255,255,0.9);
+        }
+
+        .contact-footer {
+            text-align: center;
+            color: #b2bec3;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main-wrapper { margin-left: 0; }
+            .contact-grid { gap: 15px; }
+            .contact-card { width: 100%; max-width: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>X/ENS - MPI 2023</h2>
+            <p>Informatique C (XULSR)<br><small>Ordonnabilité</small></p>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-section">Partie I : Préliminaires</li>
+            <li class="nav-item"><a href="#q11" class="nav-link">QI.1-4 Espaces Métriques</a></li>
+            <li class="nav-item"><a href="#q15" class="nav-link">QI.5-7 Programmes Push-Pop</a></li>
+            <li class="nav-item"><a href="#q18" class="nav-link">QI.8 NP-Complétude</a></li>
+            
+            <li class="nav-section">Partie II : Implémentation C</li>
+            <li class="nav-item"><a href="#q21" class="nav-link">QII.1-5 Listes Chaînées</a></li>
+            
+            <li class="nav-section">Partie III : Graphes</li>
+            <li class="nav-item"><a href="#q31" class="nav-link">QIII.1-3 Arbres Couvrants</a></li>
+            <li class="nav-item"><a href="#q34" class="nav-link">QIII.4-7 Fonction Visite</a></li>
+            
+            <li class="nav-section">Partie IV : Langages Réguliers</li>
+            <li class="nav-item"><a href="#q41" class="nav-link">QIV.1-3 Automates Poêle</a></li>
+            <li class="nav-item"><a href="#q44" class="nav-link">QIV.4-7 Preuves</a></li>
+
+            <li class="nav-section">Contact</li>
+            <li class="nav-item"><a href="#contact" class="nav-link">Prendre Rendez-vous</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            Généré par IA
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <h1>Correction Composition d'Informatique C 2023</h1>
+            <span>Ordonnabilité des espaces métriques</span>
+        </header>
+
+        <main class="content-container">
+            
+            <!-- PARTIE I -->
+            <section class="section">
+                <h2 class="section-title">Partie I. Préliminaires</h2>
+                
+                <div id="q11" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions I.1 à I.4</div>
+                        <div class="question-stats">Espaces métriques & Distances</div>
+                    </div>
+                    <div class="answer-content">
+                        <p><strong>QI.1 (Ordonnabilité finie) :</strong> Soit $X = \{x_1, \dots, x_n\}$. La distance maximale entre deux points est $D = \max \delta(x_i, x_j)$. En listant simplement les éléments, on crée une suite où la distance entre éléments consécutifs est bornée par $D$. Tout ensemble fini est donc $D$-ordonnable.</p>
+                        <div class="common-mistake">Le jury note que le maximum de l'ensemble vide est mal défini, il faut préciser qu'on travaille sur un ensemble non vide ou gérer le cas vide.</div>
+                        
+                        <p><strong>QI.2 (Distance push-pop-droite) :</strong> La distance est la différence de longueur plus le nombre de changements de lettre.
+                        <div class="solution-code"><span class="keyword">let</span> <span class="function">delta_ppr</span> l1 l2 =
+    <span class="keyword">let</span> n1 = List.length l1 <span class="keyword">in</span>
+    <span class="keyword">let</span> n2 = List.length l2 <span class="keyword">in</span>
+    <span class="comment">(* On aligne les préfixes communs *)</span>
+    <span class="keyword">let rec</span> <span class="function">aux</span> l1 l2 acc =
+        <span class="keyword">match</span> (l1, l2) <span class="keyword">with</span>
+        | ([], []) -> acc
+        | (t1::q1, t2::q2) <span class="keyword">when</span> t1 = t2 -> aux q1 q2 acc
+        | _ -> acc + List.length l1 + List.length l2 <span class="comment">(* Fin du préfixe commun *)</span>
+    <span class="keyword">in</span> aux l1 l2 (abs (n1 - n2))</div>
+Le jury précise qu'une complexité linéaire était attendue et que la transformation en tableau était inutile/pénalisante.</p>
+
+                        <p><strong>QI.4 (Preuve distance) :</strong>
+                        <ul>
+                            <li><strong>Symétrie :</strong> Les opérations sont réversibles.</li>
+                            <li><strong>Séparation :</strong> $\delta(w, w')=0 \implies w=w'$ car il faut au moins une opération pour changer un mot.</li>
+                            <li><strong>Triangulaire :</strong> Passer de $u$ à $w$ via $v$ ne peut être plus court que le chemin direct optimal.</li>
+                        </ul>
+                        <div class="common-mistake">Attention à la rédaction de la preuve de symétrie : une preuve par induction douteuse a souvent été pénalisée.</div>
+                    </div>
+                </div>
+
+                <div id="q15" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions I.5 à I.7</div>
+                        <div class="question-stats">Algorithmes d'énumération</div>
+                    </div>
+                    <div class="answer-content">
+                        <div class="jury-report">Cette partie demandait de la créativité. Pour I.5, déplacer la jonction entre 'a' et 'b' était la méthode attendue.</div>
+                        
+                        <p><strong>QI.5 (Ordre pour $a^*b^* | b^*a^*$) :</strong> On génère $\epsilon, a, b, aa, ab, bb, \dots$.
+                        On alterne entre "ajouter un a" et "ajouter un b" en gérant les jonctions.
+                        L'idée est de gérer deux "frontières" mobiles dans la grille $\mathbb{N} \times \mathbb{N}$.</p>
+
+                        <p><strong>QI.6 (Ordre 1 pour $a^*b^*$) :</strong>
+                        On visualise la grille $(i, j) \to a^i b^j$. Le 1-ordre correspond à un chemin passant par tous les nœuds avec des arêtes de distance 1 (voisins de grille).
+                        <div class="solution-code"><span class="keyword">int</span> <span class="function">main</span>() {
+    <span class="function">output</span>(); <span class="comment">// Mot vide</span>
+    <span class="keyword">while</span>(<span class="keyword">true</span>) {
+        <span class="function">pushR</span>(<span class="string">'a'</span>);
+        <span class="function">output</span>();
+        <span class="comment">/* Descente dans la colonne de 'b' */</span>
+        <span class="keyword">while</span>(<span class="keyword">true</span>) {
+             <span class="function">pushR</span>(<span class="string">'b'</span>);
+             <span class="function">output</span>();
+             <span class="comment">// Condition d'arrêt arbitraire ou gestion mémoire */</span>
+        }
+        <span class="comment">/* Remontée (pop b) et décalage... */</span>
+    }
+}</div>
+Le sujet admettait une boucle infinie.</p>
+
+                        <p><strong>QI.7b (Preuve non-ordonnable) :</strong>
+                        Pour $L = b^* | ab^*$, on ne peut pas avoir de 1-ordre car il faudrait passer de l'infinité des mots en $b^*$ à l'infinité des mots en $ab^*$.
+                        On montre qu'il existe une infinité d'indices $i$ où l'on passe de $b^n$ à $a b^m$. La distance minimale pour passer de la branche $b^*$ à la branche $ab^*$ est 2 (il faut insérer $a$ et supprimer un $b$ ou inversement), ce qui contredit le 1-ordre.</p>
+                    </div>
+                </div>
+
+                <div id="q18" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Question I.8</div>
+                        <div class="question-stats">NP-Complétude</div>
+                    </div>
+                    <div class="answer-content">
+                        <p><strong>Pt est NP-complet :</strong></p>
+                        <ol>
+                            <li><strong>Appartenance à NP :</strong> Un certificat est la suite ordonnée des mots. On vérifie en temps polynomial si c'est une $t$-suite (distances $\le t$).</li>
+                            <li><strong>Réduction depuis HamGrille :</strong>
+                                Un graphe grille $G$ est un espace métrique $(V, \delta_G)$ avec $\delta_G$ distance de plus court chemin.
+                                On réduit l'instance $G$ de HamGrille à l'instance $L = V$ (ensemble de mots étiquetant les sommets) pour le problème $P_t$.
+                                Il faut construire un langage $L$ tel que l'ordre des mots reflète le chemin hamiltonien.
+                                Le sujet suggère d'encoder les sommets par des mots. Si on choisit un codage tel que $\delta_{pp}(mot(u), mot(v)) \le t \iff \delta_G(u,v) = 1$ (voisins), alors l'existence d'un $t$-ordre est équivalente à l'existence d'un chemin hamiltonien.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PARTIE II -->
+            <section class="section">
+                <h2 class="section-title">Partie II. Implémentation en C</h2>
+
+                <div id="q21" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions II.1 à II.5</div>
+                        <div class="question-stats">Listes doublement chaînées</div>
+                    </div>
+                    <div class="answer-content">
+                        <div class="jury-report">Le jury tolérait deux conventions pour les listes vides : soit `premier` et `dernier` sont NULL, soit ils pointent vers des sentinelles. L'important était la cohérence. Erreurs classiques sur les pointeurs pénalisées.</div>
+                        
+                        <p><strong>QII.1 (Initialisation) :</strong></p>
+                        <div class="solution-code"><span class="type">liste</span> lg;
+lg.premier = <span class="keyword">NULL</span>;
+lg.dernier = <span class="keyword">NULL</span>;</div>
+
+                        <p><strong>QII.3 (Push) :</strong> Insertion en tête (ou fin selon convention). Exemple PushRight :</p>
+                        <div class="solution-code"><span class="keyword">void</span> <span class="function">pushR</span>(<span class="type">int</span> x) {
+    <span class="type">chainon</span> *c = <span class="function">malloc</span>(<span class="keyword">sizeof</span>(<span class="type">chainon</span>));
+    <span class="function">assert</span>(c != <span class="keyword">NULL</span>);
+    c->val = x;
+    c->suiv = <span class="keyword">NULL</span>;
+    c->prec = lg.dernier;
+    
+    <span class="keyword">if</span> (lg.dernier != <span class="keyword">NULL</span>) {
+        lg.dernier->suiv = c;
+    } <span class="keyword">else</span> {
+        lg.premier = c; <span class="comment">/* Liste était vide */</span>
+    }
+    
+    lg.dernier = c;
+}</div>
+
+                        <p><strong>QII.4 (Pop) :</strong> Retrait en tête avec libération mémoire.</p>
+                        <div class="solution-code"><span class="type">int</span> <span class="function">popL</span>() {
+    <span class="function">assert</span>(lg.premier != <span class="keyword">NULL</span>); <span class="comment">/* Précondition non vide */</span>
+    <span class="type">chainon</span> *c = lg.premier;
+    <span class="type">int</span> val = c->val;
+    
+    lg.premier = c->suiv;
+    <span class="keyword">if</span> (lg.premier != <span class="keyword">NULL</span>) {
+        lg.premier->prec = <span class="keyword">NULL</span>;
+    } <span class="keyword">else</span> {
+        lg.dernier = <span class="keyword">NULL</span>; <span class="comment">/* Liste devenue vide */</span>
+    }
+    
+    <span class="function">free</span>(c);
+    <span class="keyword">return</span> val;
+}</div>
+                        <div class="common-mistake">Le jury sanctionne l'oubli de `free` ou la mauvaise mise à jour des pointeurs `prec`/`suiv` (notamment le cas de la liste devenant vide).</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PARTIE III -->
+            <section class="section">
+                <h2 class="section-title">Partie III. Ordonnabilité des Graphes</h2>
+
+                <div id="q31" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions III.1 à III.3</div>
+                        <div class="question-stats">Arbres couvrants et BFS</div>
+                    </div>
+                    <div class="answer-content">
+                        <p><strong>QIII.3 (Calcul arbre couvrant) :</strong> Parcours en largeur (BFS) ou profondeur (DFS).
+                        Il faut un tableau `vu[N]` initialisé à false.</p>
+                        <div class="solution-code"><span class="type">bool</span> vu[N] = { <span class="keyword">false</span> };
+
+<span class="comment">/* Initialisation file/stack via les fonctions de la partie II */</span>
+<span class="function">pushR</span>(<span class="number">0</span>);
+vu[<span class="number">0</span>] = <span class="keyword">true</span>;
+
+<span class="keyword">while</span> (!<span class="function">est_vide</span>()) {
+    <span class="type">int</span> u = <span class="function">popL</span>();
+    <span class="keyword">for</span> (<span class="type">int</span> v = <span class="number">0</span>; v < N; v++) {
+        <span class="keyword">if</span> (graphe[u][v] && !vu[v]) {
+            vu[v] = <span class="keyword">true</span>;
+            arbre[u][v] = <span class="keyword">true</span>; <span class="comment">/* u est parent de v */</span>
+            <span class="function">pushR</span>(v);
+        }
+    }
+}</div>
+                        <div class="common-mistake">Erreur critique relevée par le jury : marquer le nœud comme vu **après** l'avoir dépilé (`popL`) et non au moment de l'empilement (`pushR`). Cela permet au même nœud d'être ajouté plusieurs fois dans la file par différents voisins, donnant plusieurs parents dans l'arbre résultat (faux).</div>
+                    </div>
+                </div>
+
+                <div id="q34" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions III.4 à III.7</div>
+                        <div class="question-stats">Fonction `visite` et complexité</div>
+                    </div>
+                    <div class="answer-content">
+                        <p><strong>QIII.4 (Analyse de `visite`) :</strong>
+                        La fonction effectue un parcours préfixe (racine puis fils) mais alterne l'ordre d'ajout dans la liste selon la profondeur (pair/impair).
+                        <ul>
+                            <li>Si `mystere` est false, on ajoute le nœud au début (pré-traitement).</li>
+                            <li>Si `mystere` est true, on ajoute le nœud à la fin (post-traitement).</li>
+                        </ul>
+                        Cela produit un ordre où les nœuds de profondeurs paires sont listés "top-down" et les impairs "bottom-up" (ou inversement), garantissant que deux nœuds consécutifs dans la liste sont à distance au plus 3 dans le graphe.</p>
+
+                        <p><strong>QIII.7 (Récursivité) :</strong>
+                        La récursivité profonde peut causer un <strong>Stack Overflow</strong> (dépassement de pile d'exécution) si le graphe est très profond (ex: une longue chaîne).
+                        <strong>Solution :</strong> Remplacer les appels récursifs par une pile explicite (structure `pile` manuelle) pour simuler la pile d'appel, ce qui utilise la mémoire tas (heap) beaucoup plus grande.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PARTIE IV -->
+            <section class="section">
+                <h2 class="section-title">Partie IV. Langages Réguliers</h2>
+
+                <div id="q41" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions IV.1 à IV.3</div>
+                        <div class="question-stats">Automates Poêle & OCaml</div>
+                    </div>
+                    <div class="answer-content">
+                        <p><strong>QIV.1 (Détection automate poêle) :</strong>
+                        Un automate est poêle s'il a un seul cycle (fortement connecté) et un seul chemin strict vers ce cycle.
+                        Algorithme :
+                        <ol>
+                            <li>Identifier les cycles (ex: via la matrice d'adjacence des composantes fortement connexes). Vérifier qu'il y a exactement une composante non triviale (cycle).</li>
+                            <li>Vérifier qu'il n'y a qu'un seul état d'entrée dans ce cycle (un seul état du cycle accessible depuis l'extérieur).</li>
+                            <li>Vérifier que le chemin depuis l'initiale jusqu'à cet état d'entrée est unique (pas de losanges).</li>
+                        </ol>
+                        </p>
+
+                        <p><strong>QIV.3 (Programme OCaml) :</strong> Le langage est de la forme $F | uv^*F'$.
+                        Il faut énumérer les mots de $F$, puis pour chaque mot de $F'$, itérer sur les puissances de $v$.</p>
+                        <div class="solution-code"><span class="keyword">let</span> <span class="function">affiche_mot</span> w = 
+    List.iter (<span class="keyword">fun</span> x -> <span class="function">pushR</span> x) w; 
+    <span class="function">output</span>(); 
+    List.iter (<span class="keyword">fun</span> _ -> <span class="function">popR</span>()) w <span class="keyword">in</span>
+
+<span class="comment">(* Afficher F *)</span>
+List.iter affiche_mot f;
+
+<span class="comment">(* Boucle sur v* F' *)</span>
+List.iter (<span class="keyword">fun</span> base ->
+    <span class="keyword">let rec</span> <span class="function">loop</span> current_word =
+        affiche_mot current_word;
+        <span class="comment">(* Ajouter v au mot courant pour la prochaine itération *)</span>
+        loop (current_word @ v) <span class="comment">(* Concaténation simple, attention complexité *)</span>
+    <span class="keyword">in</span> loop base
+) f'</div>
+                        <div class="common-mistake">Le jury valorise les solutions élégantes avec fonctions auxiliaires. Attention aux `popR` manquants pour nettoyer la liste après `output`.</div>
+                    </div>
+                </div>
+
+                <div id="q44" class="question-block">
+                    <div class="question-header">
+                        <div class="question-title">Questions IV.4 à IV.7</div>
+                        <div class="question-stats">Preuves d'ordonnabilité</div>
+                    </div>
+                    <div class="answer-content">
+                        <div class="jury-report">Ces questions étaient difficiles et souvent non traitées. Elles reposent sur la notion de "branche lourde" (heavy branch).</div>
+                        
+                        <p><strong>QIV.4 (Branche lourde) :</strong>
+                        Si $L$ est infini, il existe une suite infinie de mots dans l'arbre de tous les mots $\Sigma^*$ (le $k$-ième mot a une longueur $\ge k$). Un nœud a une infinité de descendants. Par récurrence (lemme de König), on peut construire une branche infinie contenant une infinité de mots de $L$.</p>
+
+                        <p><strong>QIV.7 (Conclusion) :</strong>
+                        On montre l'équivalence : "L est ordonnable pour $\delta_{ppr}$ $\iff$ L est accepté par un automate poêle".
+                        <ul>
+                            <li><strong>Sens direct :</strong> Si l'automate n'est pas poêle (plusieurs cycles ou plusieurs chemins vers un cycle), on génère plusieurs branches lourdes. Or, on a montré (QIV.5) que l'ordonnabilité implique l'unicité de la branche lourde. Contradiction.</li>
+                            <li><strong>Sens réciproque :</strong> Un automate poêle a une structure "linéaire" partant d'une boucle unique. On peut facilement ordonnancer ses mots en visitant la boucle cycliquement.</li>
+                        </ul>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CONTACT SECTION -->
+            <section id="contact" class="contact-section">
+                <h2 class="contact-title">Prendre rendez-vous</h2>
+                
+                <div class="contact-grid">
+                  <a href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" class="contact-card">
+                    <h3>Formulaire de retour</h3>
+                    <p>Avis, erreur signalée ou question.</p>
+                    <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=3d5a80&bgcolor=ffffff&data=https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" alt="QR Code Formulaire">
+                    <span class="badge" style="border-color: #3d5a80; color: #3d5a80;">Google Forms ↗</span>
+                  </a>
+
+                  <a href="https://calendly.com/didaskalosmanthanon/30min" target="_blank" class="contact-card">
+                    <h3>Élèves — 30 min</h3>
+                    <p>Créneau individuel de soutien.</p>
+                    <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=4a7c59&bgcolor=ffffff&data=https://calendly.com/didaskalosmanthanon/30min" alt="QR Code Calendly Élèves">
+                    <span class="badge" style="border-color: #4a7c59; color: #4a7c59;">Calendly ↗</span>
+                  </a>
+
+                  <a href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank" class="contact-card">
+                    <h3>Professeurs — 45 min</h3>
+                    <p>Formation ou collaboration pédagogique.</p>
+                    <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=b8860b&bgcolor=ffffff&data=https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" alt="QR Code Calendly Pro">
+                    <span class="badge" style="border-color: #b8860b; color: #b8860b;">Calendly ↗</span>
+                  </a>
+
+                  <a href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" class="contact-card">
+                    <h3>Parents — 15 min</h3>
+                    <p>Présentation de l'outil & suivi.</p>
+                    <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=c0392b&bgcolor=ffffff&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR Code Calendly Parents">
+                    <span class="badge" style="border-color: #c0392b; color: #c0392b;">Calendly ↗</span>
+                  </a>
+                </div>
+
+                <p class="contact-footer">Scannez le QR code ou cliquez sur la carte pour accéder aux liens.</p>
+              </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Script pour la navigation active
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) current = section.getAttribute('id');
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
